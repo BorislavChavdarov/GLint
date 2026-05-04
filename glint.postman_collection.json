@@ -1,0 +1,253 @@
+{
+  "info": {
+    "name": "Glint API",
+    "description": "Postman collection for all endpoints found in the project. Includes mounted endpoints and inventory endpoints currently not mounted in server.ts.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "e9cb4f44-1e29-4bf9-8d0d-5e44a6a4ef4a"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "productId",
+      "value": "1"
+    },
+    {
+      "key": "inventoryItemId",
+      "value": "1g-gold-bar"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /test",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/test",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "test"
+              ]
+            },
+            "description": "Simple health/test endpoint."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /last_scrape",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/last_scrape",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "last_scrape"
+              ]
+            },
+            "description": "Returns last scrape timestamp from Redis key last_scrape."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "POST /auth/register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Register a new user. Required JSON body format: { email: string, password: string }. Password must be at least 8 characters. Example body included in this request."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /auth/login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let jsonData = {};",
+                  "try { jsonData = pm.response.json(); } catch (e) {}",
+                  "if (jsonData.token) {",
+                  "  pm.collectionVariables.set('token', jsonData.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Login and obtain JWT token. Required JSON body format: { email: string, password: string }. Example body included in this request. Test script stores token into collection variable token."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "GET /products",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "description": "Get all products."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /products/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productId}}"
+              ],
+              "variable": [
+                {
+                  "key": "productId",
+                  "value": "1",
+                  "description": "Path param. Must be a numeric id because the route casts req.params.id to Number."
+                }
+              ]
+            },
+            "description": "Get product details and historical data before last scrape timestamp. Example input: productId=1 (numeric path param)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Inventory (Currently Not Mounted)",
+      "item": [
+        {
+          "name": "GET /inventory",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/inventory",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "inventory"
+              ]
+            },
+            "description": "Defined in inventoryRoutes.ts and requires JWT auth in Authorization header as Bearer <token>. Example header value: Bearer {{token}}. Not currently mounted in server.ts."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /inventory/:id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/inventory/{{inventoryItemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "inventory",
+                "{{inventoryItemId}}"
+              ],
+              "variable": [
+                {
+                  "key": "inventoryItemId",
+                  "value": "1g-gold-bar",
+                  "description": "Path param. Route treats req.params.id as string (product key), not numeric."
+                }
+              ]
+            },
+            "description": "Defined in inventoryRoutes.ts and requires JWT auth in Authorization header as Bearer <token>. Example path input: inventoryItemId=1g-gold-bar. Not currently mounted in server.ts."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
